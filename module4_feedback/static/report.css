@@ -1,0 +1,140 @@
+/* Module 4 page: progress and report. Colours and spacing come from /shared/style.css. */
+
+/* ---------- Messages ---------- */
+/* Status message: stays in view because buttons are spread down the page. */
+#status { position:fixed; z-index:30; left:50%; bottom:var(--s5); transform:translateX(-50%); width:max-content; max-width:calc(100vw - 32px); margin:0; padding:var(--s3) var(--s5); color:#fff; background:var(--ink); border-radius:var(--r-sm); box-shadow:var(--shadow-md); }
+.has-nav #status { bottom:88px; }
+#status:empty { display:none; }
+#status.error { background:var(--weak); }
+
+/* ---------- Login ---------- */
+/* The card sits in the middle of the whole screen */
+main:has(> .login:not(.hidden)) { display:grid; place-items:center; padding-block:calc(var(--topbar) + var(--s4)); }
+.login { position:relative; overflow:hidden; width:min(100%, 420px); margin:0; padding:var(--s6); box-shadow:var(--shadow-lift); }
+.login::before, .stat::before { content:""; position:absolute; inset:0 0 auto 0; height:5px; background:var(--gradient-bright); }
+
+/* ---------- Summary cards ---------- */
+.stats { display:grid; gap:var(--s4); margin-bottom:var(--s6); }
+.stat { position:relative; overflow:hidden; padding:var(--s5); background:linear-gradient(160deg, var(--accent-soft), var(--card) 60%); border:1px solid var(--line); border-radius:var(--r-md); box-shadow:var(--shadow-sm); transition:transform .2s, box-shadow .2s; }
+.stat:hover { transform:translateY(-4px); box-shadow:var(--shadow-lift); }
+.stat p { margin:0; }
+.stat-label { font-weight:600; }
+.stat .stat-value { margin:var(--s2) 0 var(--s1); font-size:clamp(1.75rem, 1.4rem + 1vw, 2.5rem); font-weight:800; line-height:1.2; letter-spacing:-.03em; }
+/* Purple gradient on the big numbers */
+.stat-value, #readiness { width:fit-content; color:transparent; background:linear-gradient(90deg, var(--accent-dark), #9333ea); -webkit-background-clip:text; background-clip:text; font-variant-numeric:tabular-nums; }
+
+/* ---------- Progress ---------- */
+/* The chart always fills the width. --ratio is its height for a width of 640, so it can be tall on a
+   phone and flat on a wide screen. That stretches the drawing, so text and dots are squeezed back. */
+#chart { --ratio:220; --unstretch:calc(var(--ratio) / 220); aspect-ratio:640 / var(--ratio); overflow:visible; margin-bottom:var(--s6); }
+#chart line, #chart path, #chart circle { vector-effect:non-scaling-stroke; }
+#chart line { stroke:var(--line); }
+#chart text, #chart circle { transform:scaleX(var(--unstretch)); transform-box:fill-box; transform-origin:center; }
+#chart text { fill:var(--muted); font:500 9px var(--font); font-variant-numeric:tabular-nums; }
+#chart text[text-anchor="end"] { transform-origin:right; }
+/* The two gradients are in index.html */
+#chart .area { fill:url(#areaFill); }
+#chart .line { fill:none; stroke:url(#lineStroke); stroke-width:4; stroke-linejoin:round; stroke-linecap:round; filter:drop-shadow(0 3px 5px rgb(168 85 247 / .5)); }
+#chart circle { r:4px; fill:var(--card); stroke:var(--accent); stroke-width:3; }
+#chart circle:last-of-type { r:6px; fill:var(--accent-bright); stroke:var(--card); filter:drop-shadow(0 0 5px var(--accent-bright)); }
+
+/* ---------- Session history ---------- */
+#progress tr:last-child td { border-bottom:0; }
+#rows .pill { min-width:3.4em; font-size:.95rem; text-align:center; }
+#rows td:last-child { text-align:right; white-space:nowrap; }
+#rows button { font-size:.9rem; padding-inline:var(--s4); }
+#rows .danger { margin-left:6px; }
+#rows tr { transition:background-color .15s; }
+#rows tr:hover { background:rgb(124 58 237 / .05); }
+#rows .ghost, #download { border-radius:var(--r-full); }
+
+/* ---------- Report hero ---------- */
+#report { padding:0; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; border:0; box-shadow:none; scroll-margin-top:calc(var(--topbar) + var(--s4)); }
+.hero { display:grid; gap:var(--s5); justify-items:center; text-align:center; padding:var(--s6) var(--s4); background:var(--glass); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow-md); margin-bottom:var(--s6); }
+#readiness { margin-inline:auto; padding-inline:.05em; font-size:5rem; font-weight:800; line-height:1; letter-spacing:-.04em; }
+.overall { max-width:230px; text-align:center; }
+.overall .small, #timeNote { margin:var(--s3) 0 0; }
+#timeNote { font-weight:600; }
+#download { margin-top:var(--s4); }
+.print-only { display:none; }
+.hero h2 { font-size:clamp(1.35rem, 1.15rem + 1vw, 1.75rem); font-weight:700; letter-spacing:-.02em; margin:0 0 var(--s2); text-wrap:balance; }
+#summary { margin:0; max-width:55ch; font-size:1.05rem; }
+#aiTips { margin:var(--s4) 0 0; padding-left:1.2em; text-align:left; max-width:60ch; }
+#aiTips:empty { display:none; }
+#aiTips li + li { margin-top:var(--s2); }
+#source { margin:var(--s4) 0 0; }
+
+/* AI Coach: a card with a gradient border, only when the tips come from Gemini.
+   The script leaves #aiTips empty when it uses the built-in advice. */
+.coach-title { display:none; align-items:center; gap:var(--s2); margin:0 0 var(--s3); color:var(--accent-dark); font-weight:750; }
+.coach-title svg { width:22px; height:22px; fill:var(--accent-bright); }
+.coach:has(#aiTips:not(:empty)) { margin-top:var(--s4); padding:var(--s5); text-align:left; border:2px solid transparent; border-radius:var(--r-md); background:linear-gradient(160deg, var(--accent-soft), #fff 70%) padding-box, linear-gradient(120deg, #7c3aed, #a855f7, #e879f9) border-box; box-shadow:0 10px 34px rgb(168 85 247 / .22); }
+.coach:has(#aiTips:not(:empty)) .coach-title { display:flex; }
+
+/* ---------- Skill cards ---------- */
+#cards h2 { margin:var(--s6) 0 var(--s4); }
+.card { margin-bottom:var(--s3); padding:0 var(--s5); }
+.card { transition:transform .2s, box-shadow .2s, border-color .2s; }
+.card:hover { border-color:var(--accent-bright); box-shadow:var(--shadow-md); transform:translateY(-2px); }
+.card[open] { padding-bottom:var(--s5); }
+.card summary { display:grid; grid-template-columns:150px 1fr auto auto; align-items:center; gap:var(--s3) var(--s4); min-height:62px; margin:0 calc(-1 * var(--s5)); padding:0 var(--s5); border-radius:var(--r-md); outline-offset:-3px; cursor:pointer; list-style:none; }
+.card summary::-webkit-details-marker { display:none; }
+.card summary > *, .card summary::before, .card summary::after { grid-row:1; }
+/* Score bar. The script sets --score (0 to 100) and the class good, fair, weak or none on the card. */
+.card summary::before { content:""; grid-column:2; height:8px; border-radius:var(--r-full); background:linear-gradient(var(--bar), var(--bar)) no-repeat 0 / calc(var(--score) * 1%) 100%, #ebe4fb; }
+.card.good { --bar:var(--good-bar); }
+.card.fair { --bar:var(--fair-bar); }
+.card.weak { --bar:var(--weak-bar); }
+.card.none summary::before { visibility:hidden; }
+/* Arrow: points down when closed, up when open */
+.card summary::after { content:""; width:8px; height:8px; margin:-4px 4px 0 var(--s1); border:solid var(--muted); border-width:0 2px 2px 0; transform:rotate(45deg); }
+.card[open] summary::after { margin-top:4px; transform:rotate(225deg); }
+.card p { margin:0; }
+.measured { color:var(--accent); font-weight:600; }
+.measured::first-letter { text-transform:uppercase; }
+.card .tip { margin-top:var(--s3); padding:var(--s3) var(--s4); max-width:75ch; background:var(--accent-soft); border-radius:var(--r-sm); }
+.card .trend { margin-top:var(--s3); font-size:.95rem; font-weight:500; }
+.card .tip ~ .small { margin-top:var(--s4); }
+.rules { margin:var(--s1) 0 0; padding:0; list-style:none; font-size:.875rem; }
+
+/* ---------- Larger screens ---------- */
+@media (min-width:720px) {
+  .stats { grid-template-columns:repeat(3, 1fr); }
+  .hero { grid-template-columns:auto 1fr; gap:var(--s7); justify-items:start; align-items:center; text-align:left; padding:var(--s6) var(--s7); }
+  .hero > :last-child { justify-self:stretch; }  /* tips fill the width */
+}
+
+@media (min-width:1100px) { #chart { --ratio:160; } }
+@media (min-width:2000px) { #chart { --ratio:100; } }
+@media (max-width:719px) {
+  #chart { --ratio:340; }
+  #chart text { font-size:15px; }
+  #chart circle { r:6px; }
+  #chart circle:last-of-type { r:9px; }
+}
+
+/* Phones: each session becomes date + score, with the buttons below */
+@media (max-width:559px) {
+  .card summary { grid-template-columns:1fr auto auto; padding-block:var(--s3); }
+  .card summary::before { grid-area:2 / 1 / auto / -1; }  /* the bar goes under the name */
+  .card.none summary::before { display:none; }
+  #progress thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  #progress table, #rows { display:block; }
+  #rows tr { display:grid; grid-template-columns:1fr auto; align-items:center; padding:var(--s3) 0; border-bottom:1px solid var(--line); }
+  #rows tr:last-child { border-bottom:0; }
+  #rows td { padding:var(--s1) 0; border:0; }
+  #rows td:last-child { grid-column:1 / -1; text-align:left; }
+}
+
+/* Printing and "Download report (PDF)": only the report. The script opens all skill cards. */
+@media print {
+  html { background:#fff; }
+  main, main:has(> .topbar) { min-height:0; padding:0; }
+  #readiness { color:var(--ink); background:none; }  /* browsers may not print backgrounds */
+  main > :not(#app), #app > :not(#report), button { display:none; }
+  .print-only { display:block; font-size:1.4rem; }
+  .hero, .card { border:1px solid var(--line); box-shadow:none; break-inside:avoid; }
+  .card summary::after { display:none; }
+  #cards h2 { break-after:avoid; }
+  .pill, .tip, .coach, .card summary::before { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+}

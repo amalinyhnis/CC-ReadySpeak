@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReadyTalk: Report and Progress</title>
+<link rel="stylesheet" href="/shared/style.css">
+<link rel="stylesheet" href="report.css">
+<script src="/shared/nav.js" defer></script>
+<script src="common.js" defer></script>
+<script src="app.js" defer></script>
+<script src="login.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="topbar">
+    <p class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <linearGradient id="logoFill" x2="1" y2="1"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+        <rect width="32" height="32" rx="10" fill="url(#logoFill)"/>
+        <path d="M9 14v4M13.7 10v12M18.3 12.5v7M23 14.5v3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      ReadyTalk
+    </p>
+  </header>
+
+  <p id="status" class="msg" role="status"></p>
+
+  <section id="login" class="login hidden">
+    <form id="signInForm" class="form">
+      <h1>Sign in</h1>
+      <label for="email">Email</label>
+      <input id="email" type="email" required autocomplete="username">
+      <label for="password">Password</label>
+      <input id="password" type="password" required autocomplete="current-password">
+      <button type="submit">Sign in</button>
+      <button type="button" id="fillDemo" class="ghost hidden">Fill demo account</button>
+      <button type="button" id="toRegister" class="link">Create an account</button>
+    </form>
+    <form id="registerForm" class="form hidden">
+      <h1>Create an account</h1>
+      <label for="newName">Name</label>
+      <input id="newName" required maxlength="100" autocomplete="name">
+      <label for="newEmail">Email</label>
+      <input id="newEmail" type="email" required maxlength="254" autocomplete="username">
+      <label for="newPassword">Password (at least 8 characters)</label>
+      <input id="newPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+      <button type="submit">Create account</button>
+      <button type="button" id="toSignIn" class="link">I already have an account</button>
+    </form>
+    <p id="loginError" class="msg error" role="alert"></p>
+    <p class="small">This is a practice demo. Do not use a password you use anywhere else.</p>
+  </section>
+
+  <div id="app" class="hidden">
+  <h1>Your speaking progress</h1>
+  <p class="sub">See how each practice session went and what to work on next.</p>
+
+  <section id="progress" class="hidden">
+    <div id="stats" class="stats hidden">
+      <div class="stat">
+        <p class="stat-label">Latest readiness</p>
+        <p class="stat-value" id="statLatest"></p>
+        <p class="small" id="statLatestNote"></p>
+      </div>
+      <div class="stat">
+        <p class="stat-label">Change since first session</p>
+        <p class="stat-value" id="statChange"></p>
+        <p class="small" id="statChangeNote"></p>
+      </div>
+      <div class="stat">
+        <p class="stat-label">Weakest skill now</p>
+        <p class="stat-value" id="statWeakest"></p>
+        <p class="small" id="statWeakestNote"></p>
+      </div>
+    </div>
+    <h2>Readiness over time</h2>
+    <p id="progressNote" class="small hidden">No sessions yet.</p>
+    <svg id="chart" viewBox="0 0 640 220" preserveAspectRatio="none" role="img" aria-label="Readiness score over sessions"></svg>
+    <h2>Session history</h2>
+    <table>
+      <thead><tr><th>Session</th><th>Readiness</th><th aria-label="Actions"></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <section id="report" class="hidden">
+    <h1 class="print-only">ReadyTalk practice report, <span id="printDate"></span></h1>
+    <div class="hero">
+      <div class="overall">
+        <div class="big" id="readiness">-</div>
+        <div class="small">overall readiness (out of 100)</div>
+        <p id="timeNote" class="hidden"></p>
+        <p class="small">For practice only. This score is not an official mark.</p>
+      </div>
+      <div>
+        <h2 id="headline"></h2>
+        <div class="coach">
+          <p class="coach-title">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 2l.9 2.6 2.6.9-2.6.9L19 9l-.9-2.6-2.6-.9 2.6-.9z"/></svg>
+            AI Coach
+          </p>
+          <p id="summary"></p>
+          <ul id="aiTips"></ul>
+          <p class="small" id="source"></p>
+        </div>
+        <button id="download" class="ghost">Download report (PDF)</button>
+      </div>
+    </div>
+    <div id="cards"></div>
+  </section>
+  </div>
+</main>
+
+<!-- Colours for the chart line and the area under it. report.css uses them. -->
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+  <linearGradient id="lineStroke" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="624" y2="0">
+    <stop stop-color="#7c3aed"/><stop offset="1" stop-color="#a855f7"/>
+  </linearGradient>
+  <linearGradient id="areaFill" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="192">
+    <stop stop-color="#a855f7" stop-opacity=".5"/><stop offset="1" stop-color="#7c3aed" stop-opacity=".03"/>
+  </linearGradient>
+</svg>
+
+</body>
+</html>
