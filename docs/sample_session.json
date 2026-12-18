@@ -1,0 +1,22 @@
+{
+  "user_id": 1,
+  "duration_s": 245,
+  "target_time_s": 240,
+  "recording_path": null,
+  "measurements": {
+    "wpm": 168,
+    "pause_count": 12,
+    "avg_pause_s": 1.4,
+    "filler_per_min": 6.2,
+    "facing_ratio": 0.72,
+    "posture_stability": 0.81
+  },
+  "scores": {
+    "pace": {"grade": "too fast", "score": 58, "rules": ["IF pace is fast THEN pace score is low"]},
+    "fillers": {"grade": "some", "score": 49, "rules": []},
+    "pauses": {"grade": "good", "score": 80, "rules": []},
+    "eye_contact": {"grade": "fair", "score": 66, "rules": []},
+    "posture": {"grade": "good", "score": 85, "rules": []},
+    "readiness": 71
+  }
+}
