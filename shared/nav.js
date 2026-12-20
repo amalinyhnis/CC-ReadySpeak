@@ -1,6 +1,6 @@
 /* ReadyTalk sidebar, used by every page. Add it with:
      <script src="/shared/nav.js" defer></script>
-   It shows only when a user is signed in. It needs the Module 4 API on the same address.
+   It shows only when a user is signed in. It needs the Module 4 API on the same address (run main.py in the project root).
 
    Pages can use:
      ReadyTalk.ready      promise: the signed-in user {id, name, email, created_at}, or null
@@ -19,12 +19,12 @@
   // Order follows the agent loop: perceive (Record), reason and act (Analyse), remember (Progress).
   const LINKS = [
     { label: "Record", icon: "record" },  // Module 1: add href: "/record" when the page exists
-    { label: "Analyse", icon: "analyse", href: "/module2/analysing.html" },
-    { label: "Progress", icon: "progress", href: "/" },
-    { label: "Settings", icon: "settings", href: "/settings.html" },
+    { label: "Analyse", icon: "analyse", href: "/analyse" },
+    { label: "Progress", icon: "progress", href: "/progress" },
+    { label: "Settings", icon: "settings", href: "/settings" },
   ];
   const HELP = [
-    "To record: the recording page is coming soon. It will open from the sidebar.",
+    "Recording is coming soon. It will open from Record in the sidebar.",
     "Scores go from 0 to 100. 75 and above is good, 50 to 74 is okay, and below 50 needs work.",
     "To delete data: use Delete beside a session, or Settings to delete everything.",
   ];
@@ -64,6 +64,7 @@
     return refresh();
   }
 
+  // Sign-out goes to "/", the sign-in page.
   function signOut() {
     storeId(null);
     draw(null);
@@ -93,9 +94,10 @@
 
   function navLink({ label, icon: name, href }) {
     const link = make(href ? "a" : "span", "nav-link");
-    const tip = make("span", "nav-tip", href ? label : `${label}: Coming soon`);
+    // A link with no page yet shows only "Coming soon". Screen readers also hear its name.
+    const tip = make("span", "nav-tip", href ? label : "Coming soon");
     tip.setAttribute("aria-hidden", "true");
-    link.setAttribute("aria-label", tip.textContent);
+    link.setAttribute("aria-label", href ? label : `${label}: coming soon`);
     if (href) {
       link.href = href;
       const here = location.pathname.replace(/index\.html$/, "");
@@ -144,7 +146,7 @@
     const menu = make("div", "nav-menu hidden");
     menu.id = "nav-menu";
     const settings = make("a", "nav-item", "Settings");
-    settings.href = "/settings.html";
+    settings.href = "/settings";
     const help = make("button", "nav-item", "Help");
     const out = make("button", "nav-item nav-out", "Sign out");
     menu.append(make("p", "nav-name", user.name), make("p", "nav-email", user.email || "No email"),

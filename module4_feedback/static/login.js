@@ -1,7 +1,11 @@
-// The login screen in index.html: sign in, create an account, and fill in the demo account.
+// The sign-in page (login.html, served at /): sign in, create an account, and fill in the demo account.
 // This is a demo login. The API does not check who is asking (see "Security notes" in README.md).
 
-// Show the progress page if a user is signed in, or the login screen if not.
+// Where a signed-in user starts. Change it to "/record", the first step of the practice loop,
+// when Module 1's page exists.
+const HOME = "/progress";
+
+// Go to HOME if a user is signed in, or show the sign-in form if not.
 async function start(userPromise) {
   let user = null;
   try {
@@ -9,10 +13,12 @@ async function start(userPromise) {
   } catch (e) {
     setStatus(e.message, true);
   }
-  $("login").classList.toggle("hidden", Boolean(user));
-  $("app").classList.toggle("hidden", !user);
-  if (user) await loadProgress();
-  else await checkDemo();
+  if (user) {
+    location.replace(HOME);
+    return;
+  }
+  $("login").classList.remove("hidden");
+  await checkDemo();
 }
 
 // The demo button shows only when the server is in demo mode.

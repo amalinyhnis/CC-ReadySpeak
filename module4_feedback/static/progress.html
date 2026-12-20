@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ReadyTalk: Report and Progress</title>
+<title>ReadyTalk: Progress and reports</title>
 <link rel="stylesheet" href="/shared/style.css">
-<link rel="stylesheet" href="report.css">
+<link rel="stylesheet" href="/module4/report.css">
 <script src="/shared/nav.js" defer></script>
-<script src="common.js" defer></script>
-<script src="app.js" defer></script>
-<script src="login.js" defer></script>
+<script src="/module4/common.js" defer></script>
+<script src="/module4/app.js" defer></script>
 </head>
 <body>
 <main>
@@ -25,32 +24,6 @@
   </header>
 
   <p id="status" class="msg" role="status"></p>
-
-  <section id="login" class="login hidden">
-    <form id="signInForm" class="form">
-      <h1>Sign in</h1>
-      <label for="email">Email</label>
-      <input id="email" type="email" required autocomplete="username">
-      <label for="password">Password</label>
-      <input id="password" type="password" required autocomplete="current-password">
-      <button type="submit">Sign in</button>
-      <button type="button" id="fillDemo" class="ghost hidden">Fill demo account</button>
-      <button type="button" id="toRegister" class="link">Create an account</button>
-    </form>
-    <form id="registerForm" class="form hidden">
-      <h1>Create an account</h1>
-      <label for="newName">Name</label>
-      <input id="newName" required maxlength="100" autocomplete="name">
-      <label for="newEmail">Email</label>
-      <input id="newEmail" type="email" required maxlength="254" autocomplete="username">
-      <label for="newPassword">Password (at least 8 characters)</label>
-      <input id="newPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
-      <button type="submit">Create account</button>
-      <button type="button" id="toSignIn" class="link">I already have an account</button>
-    </form>
-    <p id="loginError" class="msg error" role="alert"></p>
-    <p class="small">This is a practice demo. Do not use a password you use anywhere else.</p>
-  </section>
 
   <div id="app" class="hidden">
   <h1>Your speaking progress</h1>

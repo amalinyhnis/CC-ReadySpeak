@@ -1,4 +1,5 @@
-// ReadyTalk Module 4: loads progress and reports from the API and fills in index.html.
+// ReadyTalk Module 4: loads progress and reports from the API and fills in progress.html (served at /progress).
+// /progress?session_id=5 opens the report of session 5, for example when Module 2 has finished.
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -206,3 +207,12 @@ window.addEventListener("afterprint", () => {
 });
 
 $("download").onclick = () => window.print();
+
+// Only for a signed-in user. Anyone else goes to the sign-in page.
+ReadyTalk.ready.then(async user => {
+  if (!user) { location.replace("/"); return; }
+  $("app").classList.remove("hidden");
+  await loadProgress();
+  const sessionId = new URLSearchParams(location.search).get("session_id");
+  if (/^\d+$/.test(sessionId || "")) await showReport(sessionId);
+}).catch(e => setStatus(e.message, true));

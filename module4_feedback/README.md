@@ -5,15 +5,17 @@ It also deletes recordings and data when the user asks.
 
 ## Run it
 
+The pages run with the whole app, from `main.py` in the project root. See "Run the whole app" in the
+README there. The API routes are on `router` in `app/main.py`, which the root `main.py` adds.
+
+To run only this module's API (no pages), for example to try it in /docs:
+
 ```
 cd module4_feedback
 pip install -r requirements.txt
 python scripts/seed_demo.py        # optional: adds a demo user with 4 fake sessions
 python -m uvicorn app.main:app --reload
 ```
-
-Open http://localhost:8000, click "Fill demo account", then "Sign in".
-API documentation is at http://localhost:8000/docs.
 
 After pulling this change, delete readytalk.db and run python scripts/seed_demo.py again.
 The app does not add the new `email` and `password_hash` columns to an old database.
@@ -29,10 +31,13 @@ The tests use a temporary database, so they do not change your data.
 
 ## The pages
 
-- `static/index.html`: the login screen and the progress page.
-- `static/login.js`: sign in, create an account and fill in the demo account.
-- `static/app.js`: loads the progress and reports from the API and fills in the page.
-- `static/settings.html` and `static/settings.js`: the profile, and deleting all data.
+These are served at `/module4/`, and the pages also at short addresses.
+
+- `static/login.html` (at `/`) and `static/login.js`: sign in, create an account and fill in the demo
+  account. A signed-in user goes to `/record`.
+- `static/progress.html` (at `/progress`) and `static/app.js`: loads the progress and reports from the
+  API and fills in the page. `/progress?session_id=5` opens the report of session 5.
+- `static/settings.html` (at `/settings`) and `static/settings.js`: the profile, and deleting all data.
 - `static/common.js`: small helpers that the other scripts use.
 - `static/report.css`: the styles that only these pages need.
 

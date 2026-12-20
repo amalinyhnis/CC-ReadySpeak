@@ -1,5 +1,5 @@
 /* ReadyTalk Module 2: Analysing progress page.
-   Open /analysing.html?session_id=1&target=3-5%20min
+   Open /analyse?session_id=1&target=3-5%20min
    Set DEMO_MODE = false once /api/sessions/{id}/status is added to main.py. */
 (() => {
   const DEMO_MODE = true;
@@ -83,7 +83,7 @@
       if (data.status === "done") {
         setProgress(100, "Analysis complete. Opening your report…", "Complete", "good");
         setTimeout(() => {
-          location.href = data.report_url || `/?session_id=${encodeURIComponent(sessionId)}`;
+          location.href = data.report_url || `/progress?session_id=${encodeURIComponent(sessionId)}`;
         }, 1000);
         return;
       }

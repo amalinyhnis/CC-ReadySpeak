@@ -1,11 +1,14 @@
-"""ReadyTalk Module 4: Feedback and Progress (FastAPI backend)."""
+"""ReadyTalk Module 4: Feedback and Progress (FastAPI backend).
+
+The API routes are on `router`. The whole website, with every module's pages, runs from main.py in the
+project root, which adds this router. `app` below is the API on its own, for the tests and the
+/docs page of this module."""
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -13,9 +16,7 @@ from sqlalchemy.orm import Session
 from . import auth, config, feedback, models, schemas
 from .database import Base, engine, get_db
 
-STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
-SHARED_DIR = Path(__file__).resolve().parent.parent.parent / "shared"
-MODULE2_STATIC_DIR = Path(__file__).resolve().parent.parent.parent / "module2_analysis" / "static"
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"  # pages; main.py in the root serves them
 
 
 @asynccontextmanager
@@ -25,10 +26,9 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="ReadyTalk Module 4: Feedback and Progress", lifespan=lifespan)
+router = APIRouter()
 
 
-@app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
     """FastAPI's normal 422 answer repeats the input, which could be a password. Leave it out."""
     detail = [{"type": e["type"], "loc": e["loc"], "msg": e["msg"].removeprefix("Value error, ")}
@@ -138,7 +138,7 @@ def build_report(db: Session, s: models.PracticeSession) -> schemas.Report:
 
 # ---------- users ----------
 
-@app.post("/api/users", response_model=schemas.UserOut, status_code=201)
+@router.post("/api/users", response_model=schemas.UserOut, status_code=201)
 def create_user(body: schemas.UserCreate, db: Session = Depends(get_db)):
     user = models.User(name=body.name.strip())
     db.add(user)
@@ -150,12 +150,12 @@ def profile(user: models.User) -> schemas.ProfileOut:
     return schemas.ProfileOut(id=user.id, name=user.name, email=user.email, created_at=user.created_at)
 
 
-@app.get("/api/users/{user_id}", response_model=schemas.ProfileOut)
+@router.get("/api/users/{user_id}", response_model=schemas.ProfileOut)
 def get_user(user_id: int, db: Session = Depends(get_db)):
     return profile(get_user_or_404(db, user_id))
 
 
-@app.patch("/api/users/{user_id}", response_model=schemas.ProfileOut)
+@router.patch("/api/users/{user_id}", response_model=schemas.ProfileOut)
 def update_user(user_id: int, body: schemas.UserUpdate, db: Session = Depends(get_db)):
     user = get_user_or_404(db, user_id)
     for field, value in body.model_dump(exclude_unset=True).items():
@@ -164,7 +164,7 @@ def update_user(user_id: int, body: schemas.UserUpdate, db: Session = Depends(ge
     return profile(user)
 
 
-@app.delete("/api/users/{user_id}/data", status_code=204)
+@router.delete("/api/users/{user_id}/data", status_code=204)
 def delete_all_user_data(user_id: int, db: Session = Depends(get_db)):
     """'Delete all my data': removes the user, sessions, scores, feedback and recordings."""
     user = get_user_or_404(db, user_id)
@@ -186,7 +186,7 @@ def commit_account(db: Session) -> None:
         raise HTTPException(409, "This email is already used by another account.") from None
 
 
-@app.post("/api/auth/register", response_model=schemas.AccountOut, status_code=201)
+@router.post("/api/auth/register", response_model=schemas.AccountOut, status_code=201)
 def register(body: schemas.RegisterIn, db: Session = Depends(get_db)):
     user = models.User(name=body.name, email=body.email, password_hash=auth.hash_password(body.password))
     db.add(user)
@@ -194,7 +194,7 @@ def register(body: schemas.RegisterIn, db: Session = Depends(get_db)):
     return schemas.AccountOut(id=user.id, name=user.name, email=user.email)
 
 
-@app.post("/api/auth/login", response_model=schemas.AccountOut)
+@router.post("/api/auth/login", response_model=schemas.AccountOut)
 def login(body: schemas.LoginIn, db: Session = Depends(get_db)):
     user = db.scalar(select(models.User).where(models.User.email == body.email.strip().lower()))
     if not auth.verify_password(body.password, user.password_hash if user else None):
@@ -202,7 +202,7 @@ def login(body: schemas.LoginIn, db: Session = Depends(get_db)):
     return schemas.AccountOut(id=user.id, name=user.name, email=user.email)
 
 
-@app.get("/api/demo", response_model=schemas.DemoOut)
+@router.get("/api/demo", response_model=schemas.DemoOut)
 def demo_account():
     """The demo sign-in details, for the "Fill demo account" button."""
     if not config.DEMO_MODE:
@@ -212,7 +212,7 @@ def demo_account():
 
 # ---------- sessions ----------
 
-@app.post("/api/sessions", response_model=schemas.Report, status_code=201)
+@router.post("/api/sessions", response_model=schemas.Report, status_code=201)
 def create_session(body: schemas.SessionCreate, db: Session = Depends(get_db)):
     get_user_or_404(db, body.user_id)
 
@@ -255,12 +255,12 @@ def create_session(body: schemas.SessionCreate, db: Session = Depends(get_db)):
     return build_report(db, s)
 
 
-@app.get("/api/sessions/{session_id}/report", response_model=schemas.Report)
+@router.get("/api/sessions/{session_id}/report", response_model=schemas.Report)
 def get_report(session_id: int, db: Session = Depends(get_db)):
     return build_report(db, get_session_or_404(db, session_id))
 
 
-@app.delete("/api/sessions/{session_id}", status_code=204)
+@router.delete("/api/sessions/{session_id}", status_code=204)
 def delete_session(session_id: int, db: Session = Depends(get_db)):
     s = get_session_or_404(db, session_id)
     path = s.recording_path
@@ -271,7 +271,7 @@ def delete_session(session_id: int, db: Session = Depends(get_db)):
 
 # ---------- progress ----------
 
-@app.get("/api/users/{user_id}/progress", response_model=schemas.Progress)
+@router.get("/api/users/{user_id}/progress", response_model=schemas.Progress)
 def get_progress(user_id: int, db: Session = Depends(get_db)):
     get_user_or_404(db, user_id)
     sessions = user_sessions(db, user_id)
@@ -297,7 +297,7 @@ def get_progress(user_id: int, db: Session = Depends(get_db)):
 ANALYSIS_STATUS: dict[str, dict] = {}
 
 
-@app.get("/api/sessions/{session_id}/status")
+@router.get("/api/sessions/{session_id}/status")
 def get_analysis_status(session_id: str):
     """Returns live progress for Module 2's analysing.html page."""
     return ANALYSIS_STATUS.get(
@@ -308,21 +308,11 @@ def get_analysis_status(session_id: str):
             "status": "processing",
             "message": "Preparing local audio and video pipelines…",
             "warnings": [],
-            "report_url": f"/?session_id={session_id}",
+            "report_url": f"/progress?session_id={session_id}",
         },
     )
 
-# Shared styles and layout (used by all modules).
-app.mount("/shared", StaticFiles(directory=SHARED_DIR), name="shared")
 
-# Module 2 frontend (must be mounted before "/" so it is not hidden).
-app.mount("/module2", StaticFiles(directory=MODULE2_STATIC_DIR), name="module2")
-
-# The simple website. Must be mounted last so it does not hide /api routes.
-app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
-
-# Shared styles and layout (used by all modules).
-app.mount("/shared", StaticFiles(directory=SHARED_DIR), name="shared")
-
-# The simple website. Must be mounted last so it does not hide /api routes.
-app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
+app = FastAPI(title="ReadyTalk Module 4: Feedback and Progress", lifespan=lifespan)
+app.add_exception_handler(RequestValidationError, validation_error)
+app.include_router(router)

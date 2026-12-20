@@ -234,7 +234,4 @@ def test_gemini_success_is_used(client, monkeypatch):
     assert r["ai_tips"] == ["Slow down a little.", "Replace fillers with pauses."]
     assert "Siti" not in seen["body"] and "y.webm" not in seen["body"]
 
-
-def test_home_page_is_served(client):
-    r = client.get("/")
-    assert r.status_code == 200 and "ReadyTalk" in r.text
+# The pages are served by main.py in the project root. Its tests are in tests/test_site.py there.
