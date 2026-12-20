@@ -123,6 +123,10 @@ def build_prompt(
         f"Overall readiness: {overall}\n" + history + "\n".join(lines) + "\n\n"
         "Write one short encouraging summary sentence. " + progress + "Then write up to 3 short tips, "
         "starting with the weakest skill. Use simple words. Do not invent numbers. "
+        "The speaker records alone at a camera, so for eye contact say look at the camera, "
+        "never the audience or the room. "
+        "Describe progress only from the earlier overall scores. "
+        "If the score went up, say it improved. Do not say it is steady. "
         "Format: first line is the summary, then one tip per line starting with '- '."
     )
 
