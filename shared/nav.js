@@ -13,11 +13,13 @@
   const ICONS = {
     progress: ["M4 4v16h16", "M8 14l3.5-4 3 2.5L20 7"],
     record: ["M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z", "M5.5 11a6.5 6.5 0 0 0 13 0", "M12 17.5V21"],
+    analyse: ["M3 12h4l3-7 4 14 3-7h4"],
     settings: ["M4 7h9M17 7h3M4 17h3M11 17h9", "M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z", "M9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"],
   };
   const LINKS = [
     { label: "Progress", icon: "progress", href: "/" },
     { label: "Record", icon: "record" },  // Module 1: add href: "/record" when the page exists
+    { label: "Analyse", icon: "analyse", href: "/module2/analysing.html" },
     { label: "Settings", icon: "settings", href: "/settings.html" },
   ];
   const HELP = [
