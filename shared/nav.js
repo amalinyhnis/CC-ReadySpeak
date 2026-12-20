@@ -16,10 +16,11 @@
     analyse: ["M3 12h4l3-7 4 14 3-7h4"],
     settings: ["M4 7h9M17 7h3M4 17h3M11 17h9", "M15 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z", "M9 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"],
   };
+  // Order follows the agent loop: perceive (Record), reason and act (Analyse), remember (Progress).
   const LINKS = [
-    { label: "Progress", icon: "progress", href: "/" },
     { label: "Record", icon: "record" },  // Module 1: add href: "/record" when the page exists
     { label: "Analyse", icon: "analyse", href: "/module2/analysing.html" },
+    { label: "Progress", icon: "progress", href: "/" },
     { label: "Settings", icon: "settings", href: "/settings.html" },
   ];
   const HELP = [
