@@ -15,6 +15,7 @@ from .database import Base, engine, get_db
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 SHARED_DIR = Path(__file__).resolve().parent.parent.parent / "shared"
+MODULE2_STATIC_DIR = Path(__file__).resolve().parent.parent.parent / "module2_analysis" / "static"
 
 
 @asynccontextmanager
@@ -292,6 +293,33 @@ def get_progress(user_id: int, db: Session = Depends(get_db)):
         user_id=user_id, sessions=points, weakest_skill=weakest, change_in_readiness=change
     )
 
+# Temporary in-memory tracker for Module 2 analysis progress
+ANALYSIS_STATUS: dict[str, dict] = {}
+
+
+@app.get("/api/sessions/{session_id}/status")
+def get_analysis_status(session_id: str):
+    """Returns live progress for Module 2's analysing.html page."""
+    return ANALYSIS_STATUS.get(
+        session_id,
+        {
+            "progress": 10,
+            "step": 1,
+            "status": "processing",
+            "message": "Preparing local audio and video pipelines…",
+            "warnings": [],
+            "report_url": f"/?session_id={session_id}",
+        },
+    )
+
+# Shared styles and layout (used by all modules).
+app.mount("/shared", StaticFiles(directory=SHARED_DIR), name="shared")
+
+# Module 2 frontend (must be mounted before "/" so it is not hidden).
+app.mount("/module2", StaticFiles(directory=MODULE2_STATIC_DIR), name="module2")
+
+# The simple website. Must be mounted last so it does not hide /api routes.
+app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
 
 # Shared styles and layout (used by all modules).
 app.mount("/shared", StaticFiles(directory=SHARED_DIR), name="shared")

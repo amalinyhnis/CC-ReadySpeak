@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReadyTalk: Analysing presentation</title>
+<link rel="stylesheet" href="/shared/style.css">
+<script src="/shared/nav.js" defer></script>
+<script src="/module2/analysing.js" defer></script>
+<style>
+  .analyse-wrap { max-width: 680px; margin: 0 auto; }
+  .ring-wrap { display: flex; flex-direction: column; align-items: center; gap: var(--s3); margin: var(--s4) 0 var(--s5); }
+  .ring { position: relative; width: 120px; height: 120px; }
+  .ring svg { transform: rotate(-90deg); width: 120px; height: 120px; }
+  .ring circle { fill: none; stroke-width: 10; stroke-linecap: round; }
+  .ring-bg { stroke: var(--line); }
+  .ring-progress { stroke: url(#rt-grad); stroke-dasharray: 314.16; stroke-dashoffset: 314.16; transition: stroke-dashoffset .45s ease; }
+  .ring-pct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .step-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+  .step-item { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); transition: border-color .15s, background-color .15s; }
+  .step-item.active { border-color: var(--accent); background: var(--accent-soft); }
+  .step-item.done { border-color: var(--good-bar); background: var(--good-soft); }
+  .step-item.warn { border-color: var(--fair-bar); background: var(--fair-soft); }
+  .step-dot { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-size: .85rem; font-weight: 700; background: var(--accent-soft); color: var(--muted); }
+  .step-item.active .step-dot { background: var(--gradient); color: #fff; animation: rt-pulse 1.2s infinite; }
+  .step-item.done .step-dot { background: var(--good-bar); color: #fff; }
+  .step-item.warn .step-dot { background: var(--fair-bar); color: #fff; }
+  .step-body { flex: 1; min-width: 0; }
+  .step-title { font-weight: 650; font-size: .95rem; }
+  .step-desc { color: var(--muted); font-size: .85rem; }
+  .warn-banner { margin-bottom: var(--s4); padding: var(--s3) var(--s4); border-radius: var(--r-sm); background: var(--fair-soft); color: var(--fair); border: 1px solid var(--fair-bar); font-size: .9rem; }
+  .privacy-row { margin-top: var(--s4); padding-top: var(--s4); border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); }
+  @keyframes rt-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { .step-item.active .step-dot { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="analyse-wrap">
+    <div class="row" style="justify-content: space-between; align-items: baseline;">
+      <div>
+        <h1>Analysing your presentation</h1>
+        <p class="sub" id="status-sub">Preparing local Whisper and MediaPipe pipelines…</p>
+      </div>
+      <span class="pill none" id="target-pill">Target: 3–5 min</span>
+    </div>
+
+    <section aria-live="polite">
+      <div class="ring-wrap">
+        <div class="ring" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <defs>
+              <linearGradient id="rt-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#7c3aed" />
+                <stop offset="100%" stop-color="#a855f7" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="60" cy="60" r="50" />
+            <circle class="ring-progress" id="ring-progress" cx="60" cy="60" r="50" />
+          </svg>
+          <div class="ring-pct" id="ring-pct">0%</div>
+        </div>
+        <span class="pill none" id="stage-pill">Starting</span>
+      </div>
+
+      <div class="warn-banner hidden" id="warn-banner" role="alert"></div>
+
+      <ul class="step-list">
+        <li class="step-item active" id="step-1">
+          <div class="step-dot" id="dot-1">1</div>
+          <div class="step-body">
+            <div class="step-title">Audio extracted</div>
+            <div class="step-desc">FFmpeg separating 16 kHz mono track for speech analysis</div>
+          </div>
+        </li>
+        <li class="step-item" id="step-2">
+          <div class="step-dot" id="dot-2">2</div>
+          <div class="step-body">
+            <div class="step-title">Listening to speech (Whisper)</div>
+            <div class="step-desc">Measuring WPM, pauses, and English–Malay filler words</div>
+          </div>
+        </li>
+        <li class="step-item" id="step-3">
+          <div class="step-dot" id="dot-3">3</div>
+          <div class="step-body">
+            <div class="step-title">Watching delivery (MediaPipe)</div>
+            <div class="step-desc">Estimating camera gaze direction and posture steadiness</div>
+          </div>
+        </li>
+        <li class="step-item" id="step-4">
+          <div class="step-dot" id="dot-4">4</div>
+          <div class="step-body">
+            <div class="step-title">Calculating scores</div>
+            <div class="step-desc">Passing extracted numbers to fuzzy logic scoring</div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="privacy-row">
+        <span class="small">Processed 100% locally on this device. No raw video or audio leaves your computer.</span>
+        <a class="small" href="/" style="color: var(--accent-dark); font-weight: 600;">Back to Progress</a>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>
