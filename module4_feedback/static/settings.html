@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReadyTalk: Settings</title>
+<link rel="stylesheet" href="/shared/style.css">
+<link rel="stylesheet" href="report.css">
+<script src="/shared/nav.js" defer></script>
+<script src="common.js" defer></script>
+<script src="settings.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="topbar">
+    <p class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <linearGradient id="logoFill" x2="1" y2="1"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+        <rect width="32" height="32" rx="10" fill="url(#logoFill)"/>
+        <path d="M9 14v4M13.7 10v12M18.3 12.5v7M23 14.5v3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      ReadyTalk
+    </p>
+  </header>
+  <p id="status" class="msg" role="status"></p>
+  <div id="settings" class="hidden">
+    <h1>Settings</h1>
+    <p class="sub">Change your profile or delete your data.</p>
+
+    <section>
+      <h2>Profile</h2>
+      <form id="profileForm" class="form">
+        <label for="name">Name</label>
+        <input id="name" required maxlength="100" autocomplete="name">
+        <label for="email">Email</label>
+        <input id="email" type="email" required maxlength="254" autocomplete="email">
+        <p id="created" class="small"></p>
+        <button type="submit">Save changes</button>
+        <p id="profileMsg" class="msg" role="status"></p>
+      </form>
+    </section>
+
+    <section>
+      <h2>Data and privacy</h2>
+      <p>This removes your profile, sessions, scores, feedback and recordings.</p>
+      <button id="wipe" class="danger">Delete all my data</button>
+    </section>
+  </div>
+</main>
+</body>
+</html>
