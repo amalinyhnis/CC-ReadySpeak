@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReadyTalk: Record</title>
+<link rel="stylesheet" href="/shared/style.css">
+<script src="/shared/nav.js" defer></script>
+<script src="/module1/record.js" defer></script>
+<style>
+  /* Module 1 only. Everything else comes from the shared style.css. */
+  .video-frame { width:100%; max-width:720px; aspect-ratio:16/9; background:var(--ink); border-radius:var(--r-md); overflow:hidden; }
+  .video-frame video { width:100%; height:100%; object-fit:cover; display:block; }
+  #preview { transform:scaleX(-1); } /* mirror the live preview only */
+  .timer { font-size:2rem; font-weight:800; font-variant-numeric:tabular-nums; margin:var(--s4) 0 var(--s1); }
+  input[type="checkbox"] { width:22px; min-height:22px; margin:0; accent-color:var(--accent); flex:none; }
+  .check { display:flex; gap:var(--s3); align-items:flex-start; margin:var(--s4) 0; font-weight:600; }
+  progress { width:100%; max-width:420px; height:10px; accent-color:var(--accent); }
+  .notice { margin:0 0 var(--s4); padding-left:1.2em; max-width:60ch; }
+  .notice li { margin-bottom:var(--s2); }
+</style>
+</head>
+<body>
+<main>
+  <h1>ReadyTalk: Record</h1>
+  <p class="sub">Practise your presentation out loud. Each recording must be 3 to 5 minutes.</p>
+
+  <p id="error" class="msg error hidden" role="alert"></p>
+
+  <section id="step-setup">
+    <h2>Set your time</h2>
+    <p class="small">How long do you have for this presentation? We compare it with your real length.</p>
+    <div class="row">
+      <label for="allocated">Minutes</label>
+      <input id="allocated" type="number" min="3" max="5" step="0.5" value="4">
+    </div>
+    <p class="row" style="margin-top:16px"><button id="start" type="button">Start recording</button></p>
+  </section>
+
+  <section id="step-consent" class="hidden">
+    <h2>Before we record</h2>
+    <ul class="notice">
+      <li>We record your camera and microphone while you practise.</li>
+      <li>The recording stays on our server. Only your scores are sent to Gemini to write the advice.</li>
+      <li>You can delete any recording with one click, at any time.</li>
+      <li>The score is for practice. It is not a mark for any assessment.</li>
+    </ul>
+    <label class="check" for="agree-box">
+      <input id="agree-box" type="checkbox">
+      I agree to be recorded for this practice session.
+    </label>
+    <div class="row">
+      <button id="agree" type="button" disabled>Allow camera and continue</button>
+      <button id="decline" type="button" class="ghost">Cancel</button>
+    </div>
+  </section>
+
+  <section id="step-record" class="hidden">
+    <h2>Record</h2>
+    <div class="video-frame"><video id="preview" autoplay muted playsinline></video></div>
+    <p id="timer" class="timer" aria-live="off">0:00</p>
+    <p id="hint" class="small">Check that your face and shoulders are in view, then press Record.</p>
+    <div class="row">
+      <button id="record" type="button">Record</button>
+      <button id="stop" type="button" class="hidden" disabled>Stop</button>
+      <button id="cancel" type="button" class="ghost">Cancel</button>
+    </div>
+  </section>
+
+  <section id="step-review" class="hidden">
+    <h2>Review</h2>
+    <div class="video-frame"><video id="playback" controls playsinline></video></div>
+    <p id="summary" class="small"></p>
+    <div class="row">
+      <button id="upload" type="button">Save and analyse</button>
+      <button id="again" type="button" class="ghost">Record again</button>
+      <button id="discard" type="button" class="danger">Delete recording</button>
+    </div>
+    <div id="progress-box" class="hidden">
+      <p id="progress-label" class="msg">Uploading…</p>
+      <progress id="progress" max="100" value="0"></progress>
+    </div>
+  </section>
+</main>
+</body>
+</html>

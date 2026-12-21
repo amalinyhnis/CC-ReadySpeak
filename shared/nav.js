@@ -18,13 +18,13 @@
   };
   // Order follows the agent loop: perceive (Record), reason and act (Analyse), remember (Progress).
   const LINKS = [
-    { label: "Record", icon: "record" },  // Module 1: add href: "/record" when the page exists
+    { label: "Record", icon: "record", href: "/record" }, 
     { label: "Analyse", icon: "analyse", href: "/analyse" },
     { label: "Progress", icon: "progress", href: "/progress" },
     { label: "Settings", icon: "settings", href: "/settings" },
   ];
   const HELP = [
-    "Recording is coming soon. It will open from Record in the sidebar.",
+    "Record your practice from Record in the sidebar. Each recording must be 3 to 5 minutes.",
     "Scores go from 0 to 100. 75 and above is good, 50 to 74 is okay, and below 50 needs work.",
     "To delete data: use Delete beside a session, or Settings to delete everything.",
   ];
